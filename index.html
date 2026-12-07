@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Циклоалкандар — 10-сынып тесті</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; padding: 16px; background: #f3f6fb; color: #182230; }
+    .card { max-width: 720px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08); }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .meta { color: #526071; font-size: 14px; margin-bottom: 20px; }
+    .q-block { border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .q-title { font-weight: 600; margin-bottom: 10px; line-height: 1.4; }
+    .opt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 10px; margin-bottom: 8px; cursor: pointer; transition: 0.15s; }
+    .opt:hover { background: #f8fafc; }
+    .opt input { margin: 0; }
+    .opt.correct { background: #dcfce7; border-color: #16a34a; }
+    .opt.wrong { background: #fee2e2; border-color: #dc2626; }
+    .explain { margin-top: 8px; font-size: 13px; color: #334155; display: none; }
+    .btn { width: 100%; padding: 14px; border: none; border-radius: 12px; background: #2563eb; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; margin-top: 8px; }
+    .btn:hover { background: #1d4ed8; }
+    .btn.secondary { background: #475569; margin-top: 10px; }
+    .result { display: none; margin-top: 20px; padding: 18px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; text-align: center; }
+    .score { font-size: 28px; font-weight: 700; color: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Циклоалкандардың табиғатта кездесуі және алыну жолдары</h1>
+    <div class="meta">10-сынып • Химия • 10 сұрақ</div>
+    <form id="quizForm"></form>
+    <button type="button" class="btn" id="submitBtn">Тексеру</button>
+    <div class="result" id="resultBox">
+      <div class="score" id="scoreText"></div>
+      <div id="gradeText" style="margin-top:6px; font-weight:600;"></div>
+      <button type="button" class="btn secondary" id="retryBtn">Қайта тапсыру</button>
+    </div>
+  </div>
+
+  <script>
+    const quizData = [
+      { q: "1. Циклоалкандар табиғатта негізінен қандай пайдалы қазбаның құрамында кездеседі?", opts: ["Тас көмір", "Мұнай", "Әктас", "Ас тұзы"], ans: 1, exp: "Циклоалкандардың басты табиғи көзі — мұнай." },
+      { q: "2. Мұнай құрамындағы циклоалкандардың басқа атауы қандай?", opts: ["Алкендер", "Алкиндер", "Нафтендер", "Арендер"], ans: 2, exp: "Мұнай құрамындағы циклоалкандар нафтендер деп аталады." },
+      { q: "3. Циклоалкандардың табиғи көзі болып табылатын мұнай құрамында жиі кездесетін қосылыстарды көрсетіңіз.", opts: ["Циклопентан және циклогексан", "Этен және пропен", "Этин және пропин", "Метан және этан"], ans: 0, exp: "Мұнайда 5 және 6 мүшелі циклдер — циклопентан мен циклогексан жиі кездеседі." },
+      { q: "4. Циклоалкандарды зертханада алудың қандай әдісі қолданылады?", opts: ["Дигалогеналкандарды натриймен әрекеттестіру", "Алкендерді гидратациялау", "Спирттерді тотықтыру", "Альдегидтерді тотықсыздандыру"], ans: 0, exp: "1,3-, 1,4-, 1,5-дигалогеналкандарға металл натриймен әсер етіп алады." },
+      { q: "5. 1,3-дибромпропанға натрий әсер еткенде қандай циклоалкан түзіледі?", opts: ["Циклобутан", "Циклопропан", "Циклопентан", "Циклогексан"], ans: 1, exp: "Тізбекте 3 көміртек атомы болғандықтан циклопропан түзіледі." },
+      { q: "6. 1,4-дибромбутанға натрий әсер еткенде қандай өнім түзіледі?", opts: ["Циклопропан", "Циклобутан", "Циклопентан", "Циклогексан"], ans: 1, exp: "Тізбекте 4 көміртек атомы болғандықтан циклобутан түзіледі." },
+      { q: "7. Циклоалкандардың жалпы формуласы қандай?", opts: ["CₙH₂ₙ₊₂", "CₙH₂ₙ₋₂", "CₙH₂ₙ", "CₙH₂ₙ₊₁OH"], ans: 2, exp: "Қаныққан бір циклді көмірсутектердің жалпы формуласы — CₙH₂ₙ." },
+      { q: "8. Мұнай құрамындағы нафтендерді бөліп алу үшін қандай өндірістік әдістер қолданылады?", opts: ["Фракциялық айдау және бөлу әдістері", "Сүзу және тұндыру", "Электролиз", "Кристалдандыру ғана"], ans: 0, exp: "Мұнай фракцияларын қайнау температурасына қарай бөлу үшін фракциялық айдау қолданылады." },
+      { q: "9. Циклоалкандардың мұнай өңдеу өнеркәсібіндегі маңызы неде?", opts: ["Тек тыңайтқыш өндіруде қолданылады", "Жанармай және мұнай-химия өнімдерін өндіруде шикізат болады", "Тек тағам өндірісінде пайдаланылады", "Суды залалсыздандыру үшін қолданылады"], ans: 1, exp: "Олар мотор жанармайлары мен мұнай-химия синтезінің маңызды шикізаты." },
+      { q: "10. Циклоалкандарды алу кезінде 1,5-дибромпентанға натрий әсер етсе, қандай өнім түзіледі?", opts: ["Циклобутан", "Циклопентан", "Циклогексан", "Циклопропан"], ans: 1, exp: "Тізбекте 5 көміртек атомы болғандықтан циклопентан түзіледі." }
+    ];
+
+    const form = document.getElementById("quizForm");
+    function renderQuiz() {
+      form.innerHTML = "";
+      quizData.forEach((item, idx) => {
+        const block = document.createElement("div");
+        block.className = "q-block";
+        block.id = "q-" + idx;
+        let optsHtml = "";
+        const letters = ["A", "B", "C", "D"];
+        item.opts.forEach((opt, oIdx) => {
+          optsHtml += `
+            <label class="opt" id="opt-${idx}-${oIdx}">
+              <input type="radio" name="q${idx}" value="${oIdx}" />
+              <span><strong>${letters[oIdx]})</strong> ${opt}</span>
+            </label>`;
+        });
+        block.innerHTML = `<div class="q-title">${item.q}</div>${optsHtml}<div class="explain" id="exp-${idx}">Түсіндірме: ${item.exp}</div>`;
+        form.appendChild(block);
+      });
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      let score = 0;
+      quizData.forEach((item, idx) => {
+        const selected = document.querySelector(`input[name="q${idx}"]:checked`);
+        document.querySelectorAll(`[id^="opt-${idx}-"]`).forEach(el => el.classList.remove("correct", "wrong"));
+        if (selected) {
+          const val = Number(selected.value);
+          if (val === item.ans) {
+            score++;
+            document.getElementById(`opt-${idx}-${val}`).classList.add("correct");
+          } else {
+            document.getElementById(`opt-${idx}-${val}`).classList.add("wrong");
+            document.getElementById(`opt-${idx}-${item.ans}`).classList.add("correct");
+          }
+        } else {
+          document.getElementById(`opt-${idx}-${item.ans}`).classList.add("correct");
+        }
+        document.getElementById(`exp-${idx}`).style.display = "block";
+      });
+      const resBox = document.getElementById("resultBox");
+      document.getElementById("scoreText").textContent = `${score} / ${quizData.length}`;
+      let msg = score >= 9 ? "Өте жақсы! Тақырыпты толық меңгердің." : score >= 6 ? "Жақсы нәтиже, кейбір тұстарды пысықтау керек." : "Тақырыпты қайта қарап, қайта тапсырып көр.";
+      document.getElementById("gradeText").textContent = msg;
+      resBox.style.display = "block";
+      resBox.scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("retryBtn").addEventListener("click", () => {
+      document.getElementById("resultBox").style.display = "none";
+      renderQuiz();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    renderQuiz();
+  </script>
+</body>
+</html>
